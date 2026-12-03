@@ -15,11 +15,26 @@ import { autoIncrement } from "./_counter.js";
 
 export const TASK_STATUS = ["not_started", "in_progress", "completed"];
 
+/*
+ * The date picker sends a plain calendar date such as "2026-12-04". JavaScript
+ * reads that form as midnight UTC, which is still the previous evening anywhere
+ * west of UTC. A plain date is read here as the end of that day in local time,
+ * so "due on the 4th" means due by the close of the 4th. Full timestamps are
+ * left as they are.
+ */
+export function parseDueDate(v) {
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    const [y, m, d] = v.split("-").map(Number);
+    return new Date(y, m - 1, d, 23, 59, 59, 999);
+  }
+  return v;
+}
+
 const TaskSchema = new mongoose.Schema(
   {
     taskId: { type: Number, unique: true, index: true },
     title: { type: String, required: true, trim: true },
-    dueDate: { type: Date, required: true },
+    dueDate: { type: Date, required: true, set: parseDueDate },
     status: { type: String, enum: TASK_STATUS, default: "not_started" },
 
     // Implementation addition (not in Figure 2): records the owning student so
