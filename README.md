@@ -97,6 +97,7 @@ SWE 6623 Software Engineering, Assignment 4 (Development), Group 4
 
 - `npm run verify`: This runs `server/src/verify.js` what it does is described there
 - `npm run smoke`: This runs `server/src/smoke.js` what it does is described there
+- `npm test`: This runs the unit tests in `server/test/` with Node's built-in test runner. They need no database and no internet connection, but they need Node.js 22 or newer. `npm run test:coverage` prints the line and branch coverage as well.
 - `MONGODB_URI` must point at one whose name contains 'test' since it refuses to run against anything else. Point it at a separate database initially. The user and password are in `server/.env` of the submitted zip. Copy that `MONGODB_URI` line and change the database name at the end from `studysync` to `studysync_test`, so the test does not touch the real data.
 
 ```bash
@@ -127,13 +128,13 @@ If using windows: then `set MONGODB_URI=...` on its own line first then do `npm 
 
 | FR | Requirement | Where |
 |---|---|---|
-| 01–05 | Register, log in, profile, logout, password reset | `models/User.js`, `routes/auth.js` |
-| 06–10 | Add, edit, archive, list, delete courses | `models/Course.js`, `routes/courses.js` |
-| 11–15 | Assignments under courses: due date, effort, grade weight, status | `models/Task.js`, `models/Assignment.js` |
+| 01-05 | Register, log in, profile, logout, password reset | `models/User.js`, `routes/auth.js` |
+| 06-10 | Add, edit, archive, list, delete courses | `models/Course.js`, `routes/courses.js` |
+| 11-15 | Assignments under courses: due date, effort, grade weight, status | `models/Task.js`, `models/Assignment.js` |
 | 16 | Weekly study availability, with overlap checking | `models/Availability.js` |
-| 17–19 | Generate, adjust and filter the study plan | `models/StudyPlan.js` |
+| 17-19 | Generate, adjust and filter the study plan | `models/StudyPlan.js` |
 | 20 | View, track and complete study sessions | `models/StudySession.js` |
-| 21–23 | Automatic prioritisation and manual override | `services/PriorityEngine.js` |
+| 21-23 | Automatic prioritisation and manual override | `services/PriorityEngine.js` |
 | 24 | Create and manage study groups | `models/StudyGroup.js` |
 | 25 | Role-based permissions; the creator is Group Owner | `models/Membership.js` |
 | 26 | Group owners send invitations (see note below) | `models/Invitation.js` |
@@ -226,7 +227,7 @@ We have kept the Attribute and method names exactly as they appear in Figure 2 w
 
   Mongoose (object document mapper for MongoDB), bcryptjs (for hashing passwords), jsonwebtoken (Issues and verifies JWTs), Vite (Build tool and dev server for React), react-router-dom (Client-side routing), cors and dotenv (Cross-origin headers and environment configuration), nodemon (Restarts the server on file changes).
 
-- We have not used any testing framework since on Assignment 3 NFR 09 asks for APIs testable "using Postman and automated scripts" we just used `verify.js` and `smoke.js` as plain Node scripts with no dependencies; we will add frameworks for the testing phase.
+- We have not used any testing framework since on Assignment 3 NFR 09 asks for APIs testable "using Postman and automated scripts" we just used `verify.js` and `smoke.js` as plain Node scripts with no dependencies. For the testing phase (Assignment 5) we used Node's built-in test runner (`node:test`), which required no additional dependency.
 
 ---
 
@@ -292,7 +293,7 @@ All our endpoints are under `/api` and they all return JSON, everything except `
 | NFR | How it is satisfied |
 |---|---|
 | 01 Usable interface | Consistent dashboard with One screen per feature area |
-| 02–03 Performance | Indexes on every lookup field meaning endpoints return only what a screen needs |
+| 02-03 Performance | Indexes on every lookup field meaning endpoints return only what a screen needs |
 | 04 Password storage | The hashes are never serialized to the client done by bcrypt |
 | 05 Sessions | Expiring JWTs, i.e earlier tokens are invalidated when logout and password reset |
 | 06 Error handling | UI shows every message and a single error handler returns structured JSON |
