@@ -31,20 +31,36 @@ CourseSchema.statics.addCourse = async function ({ userId, code, title, semester
   if (!code || !title || !semester) {
     throw Object.assign(new Error("Code, title and semester are required"), { status: 400 });
   }
-  const clash = await this.findOne({ userId, code: code.toUpperCase(), semester });
-  if (clash) {
+  await assertNoClash(this, { userId, code, semester });
+  return this.create({ userId, code, title, semester });
+};
+
+/*
+ * NFR 11: refuse a second course with the same code in the same semester.
+ * Used by both add and edit; excludeId lets an edit keep its own code.
+ */
+async function assertNoClash(model, { userId, code, semester, excludeId = null }) {
+  const clash = await model.findOne({ userId, code, semester });
+  if (clash && clash.courseId !== excludeId) {
     throw Object.assign(
-      new Error(`${code.toUpperCase()} already exists for ${semester}`),
+      new Error(`${String(code).trim().toUpperCase()} already exists for ${semester}`),
       { status: 409 }
     );
   }
-  return this.create({ userId, code, title, semester });
-};
+}
 
 /* FR 07: edit a course the student owns. */
 CourseSchema.statics.editCourse = async function (courseId, userId, fields) {
   const course = await this.findOne({ courseId, userId });
   if (!course) return null;
+  if (fields.code !== undefined || fields.semester !== undefined) {
+    await assertNoClash(this, {
+      userId,
+      code: fields.code ?? course.code,
+      semester: fields.semester ?? course.semester,
+      excludeId: course.courseId,
+    });
+  }
   for (const key of ["code", "title", "semester"]) {
     if (fields[key] !== undefined) course[key] = fields[key];
   }
