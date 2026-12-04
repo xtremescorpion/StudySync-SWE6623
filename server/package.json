@@ -1,7 +1,7 @@
 {
   "name": "studysync-server",
   "version": "1.0.0",
-  "description": "StudySync REST API - application and data layers (SWE 6623 Assignment 4)",
+  "description": "StudySync REST API - application and data layers (SWE 6623)",
   "type": "module",
   "main": "src/index.js",
   "scripts": {
@@ -9,7 +9,9 @@
     "dev": "nodemon src/index.js",
     "seed": "node src/seed.js",
     "smoke": "node src/smoke.js",
-    "verify": "node src/verify.js"
+    "verify": "node src/verify.js",
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-exclude=test/**"
   },
   "dependencies": {
     "bcryptjs": "2.4.3",
