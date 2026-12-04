@@ -9,6 +9,7 @@
  */
 import mongoose from "mongoose";
 import Task from "./Task.js";
+import { toNumber } from "./_number.js";
 
 const AssignmentSchema = new mongoose.Schema({
   courseId: { type: Number, required: true, index: true },
@@ -23,7 +24,7 @@ const AssignmentSchema = new mongoose.Schema({
 
 /* FR 13: record how long the student expects the assignment to take. */
 AssignmentSchema.methods.setEffort = async function (h) {
-  const hours = Number(h);
+  const hours = toNumber(h);
   if (!Number.isFinite(hours) || hours < 0) {
     throw Object.assign(new Error("Estimated hours must be zero or more"), { status: 400 });
   }
@@ -34,7 +35,7 @@ AssignmentSchema.methods.setEffort = async function (h) {
 
 /* FR 14: record what the assignment is worth towards the course grade. */
 AssignmentSchema.methods.setWeight = async function (w) {
-  const weight = Number(w);
+  const weight = toNumber(w);
   if (!Number.isFinite(weight) || weight < 0 || weight > 100) {
     throw Object.assign(new Error("Grade weight must be between 0 and 100"), { status: 400 });
   }
