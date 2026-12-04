@@ -11,6 +11,8 @@
  * the scoring rule can be re-tuned without touching the ranking logic.
  */
 
+import { toNumber } from "../models/_number.js";
+
 const DAY = 24 * 60 * 60 * 1000;
 
 export class PriorityEngine {
@@ -60,7 +62,7 @@ export class PriorityEngine {
   /* FR 23: let the student set a score by hand and keep it. */
   async overrideScore(id, v) {
     const { default: Assignment } = await import("../models/Assignment.js");
-    const value = Number(v);
+    const value = toNumber(v);
     if (!Number.isFinite(value) || value < 0 || value > 100) {
       throw Object.assign(new Error("Priority must be between 0 and 100"), { status: 400 });
     }

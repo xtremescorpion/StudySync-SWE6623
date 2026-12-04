@@ -68,9 +68,9 @@ export default function Assignments() {
   };
 
   const setStatus = act((id, status) => api.patch(`/assignments/${id}/status`, { status }));
-  const setEffort = act((id, h) => api.patch(`/assignments/${id}/effort`, { estimatedHours: Number(h) }));
-  const setWeight = act((id, w) => api.patch(`/assignments/${id}/weight`, { gradeWeight: Number(w) }));
-  const override = act((id, score) => api.put(`/priority/${id}`, { score: Number(score) }));
+  const setEffort = act((id, h) => api.patch(`/assignments/${id}/effort`, { estimatedHours: h }));
+  const setWeight = act((id, w) => api.patch(`/assignments/${id}/weight`, { gradeWeight: w }));
+  const override = act((id, score) => api.put(`/priority/${id}`, { score }));
   const clearOverride = act((id) => api.del(`/priority/${id}`));
   const remove = act((id) => api.del(`/assignments/${id}`));
 
