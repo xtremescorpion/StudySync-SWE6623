@@ -60,6 +60,16 @@ export class PriorityEngine {
   /* FR 23: let the student set a score by hand and keep it. */
   async overrideScore(id, v) {
     const { default: Assignment } = await import("../models/Assignment.js");
+
+    // Reject blank manual priority scores.
+    if (
+      v === null ||v === undefined ||
+      (typeof v === "string" && v.trim() === "")
+    ) {
+      throw Object.assign(
+        new Error("Priority must be between 0 and 100"), { status: 400 });
+    }
+
     const value = Number(v);
     if (!Number.isFinite(value) || value < 0 || value > 100) {
       throw Object.assign(new Error("Priority must be between 0 and 100"), { status: 400 });
