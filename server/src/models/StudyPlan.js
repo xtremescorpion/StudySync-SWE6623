@@ -96,9 +96,11 @@ StudyPlanSchema.statics.generate = async function (userId) {
       if (remaining <= 0) break;
       const free = (w.end - w.start) / MS_PER_HOUR;
       if (free <= 0.25) continue;
-      if (w.start >= assignment.dueDate) continue; // FR 17: finish before it is due
+      // FR 17: finish before it is due, so a sitting may not run past the due time.
+      const untilDue = (assignment.dueDate - w.start) / MS_PER_HOUR;
+      if (untilDue <= 0.25) continue;
 
-      const hours = Math.min(free, remaining, 2); // cap a sitting at 2 hours
+      const hours = Math.min(free, remaining, untilDue, 2); // cap a sitting at 2 hours
       const end = new Date(w.start.getTime() + hours * MS_PER_HOUR);
       created.push({
         planId: plan.planId,
