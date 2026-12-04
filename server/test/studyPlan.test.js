@@ -198,3 +198,19 @@ describe("StudySession and StudyPlan.filterBy", () => {
     assert.deepEqual(Assignment.find.mock.calls[0].arguments[0], { courseId: 5 });
   });
 });
+
+describe("StudyPlan.generate: last 15 minutes before the due time", () => {
+  /* Due Monday 19:00 New York. The only free window opens 14, 15 or 16 minutes before that. */
+  const due = new Date("2026-12-01T00:00:00Z");
+  const windowAt = (start) => ({ dayOfWeek: "Mon", startTime: start, endTime: "21:00" });
+
+  test("SP-13 [BVA] a window opening 15 minutes or less before the due time is skipped, 16 minutes is used", async (t) => {
+    for (const [start, expected] of [["18:46", 0], ["18:45", 0], ["18:44", 1]]) {
+      const created = setUp(t, { assignments: [{ dueDate: due, estimatedHours: 1 }], slots: [windowAt(start)] });
+      await StudyPlan.generate(1);
+      assert.equal(created.length, expected, `window opening at ${start}`);
+      t.mock.restoreAll();
+      t.mock.timers.reset();
+    }
+  });
+});
