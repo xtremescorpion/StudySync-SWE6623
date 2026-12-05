@@ -172,3 +172,10 @@ td.actions, .actions { display: flex; gap: 4px; align-items: center; flex-wrap: 
 .bar > div { height: 100%; background: var(--green); }
 
 .chart { width: 100%; max-width: 580px; height: auto; margin-top: 10px; }
+/* ---------------------------------------------------------------- welcome */
+.welcome { background: linear-gradient(120deg, #eef3fa, #f8faff); border: 1px solid #d6e0f0; border-radius: 10px; padding: 16px 24px; margin: 20px 0 24px;}
+.welcome-greeting { margin: 0 0 4px; font-size: 24px; color: var(--navy); font-weight: 700; }
+@media (max-width: 600px) {
+  .welcome { padding: 14px 16px; }
+  .welcome-greeting { font-size: 20px; }
+}

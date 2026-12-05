@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client.js";
-import { ErrorBanner, Loading, Empty } from "../App.jsx";
+import { ErrorBanner, Loading, Empty, useAuth } from "../App.jsx";
 
 /* FR 30, 33: the centralised dashboard. */
 export default function Dashboard() {
+  const { user } = useAuth();
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const [data, setData] = useState(null);
   const [chart, setChart] = useState([]);
   const [error, setError] = useState(null);
@@ -24,6 +27,12 @@ export default function Dashboard() {
 
   return (
     <>
+      <section className="welcome">
+        <p className="welcome-greeting"> 
+        {greeting}, {user?.name || "there"}! 👋</p>
+        <p>Let's make today productive?</p>
+      </section>
+
       <h2>Dashboard</h2>
 
       <div className="stats">
