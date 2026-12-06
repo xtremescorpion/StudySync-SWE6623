@@ -49,18 +49,36 @@ router.post(
   // Prevent duplicate assignments with the same title, course and due date.
     const normalizedTitle = title.trim().toLowerCase();
 
-    const [year, month, day] = dueDate.split("-").map(Number);
-    const startDay = new Date(year, month - 1, day, 0, 0, 0, 0);
-    const endDay = new Date(year, month - 1, day, 23, 59, 59, 999);
+    // Accept YYYY-MM-DD and ISO timestamps ending in Z.
+    const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(dueDate);
+    const isTimestamp =
+     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(dueDate);
+
+    const datePart = dueDate.slice(0, 10);
+    const [year, month, day] = datePart.split("-").map(Number);
+
+    const calendarDate = new Date(Date.UTC(year, month - 1, day));
+
+    const validCalendarDate =
+      calendarDate.getUTCFullYear() === year &&
+      calendarDate.getUTCMonth() === month - 1 &&
+      calendarDate.getUTCDate() === day;
+
+    const validTimestamp =
+      !isTimestamp || !Number.isNaN(Date.parse(dueDate));
 
     if (
-      !/^\d{4}-\d{2}-\d{2}$/.test(dueDate) ||
-      startDay.getFullYear() !== year ||
-      startDay.getMonth() !== month - 1 ||
-      startDay.getDate() !== day
+      (!isDateOnly && !isTimestamp) ||
+      !validCalendarDate ||
+      !validTimestamp
     ) {
       return res.status(400).json({ error: "Invalid due date" });
     }
+
+    // Use the UTC calendar date for duplicate detection.
+    const startDay = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+    const endDay = new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999));
+
 
     const existingAssignments = await Assignment.find({
       userId: req.user.userId,

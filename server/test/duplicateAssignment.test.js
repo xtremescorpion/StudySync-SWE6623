@@ -190,3 +190,58 @@ describe("POST /api/assignments: duplicate validation", () => {
     assert.equal(created.length, 0);
   });
 });
+
+test("AS-08 [EC] accepts an ISO timestamp as a due date", async (t) => {
+    const { post, created } = await setup(t);
+
+    const response = await post({
+      ...assignment,
+      dueDate: "2026-12-15T15:00:00.000Z",
+    });
+
+    assert.equal(response.status, 201);
+    assert.equal(created.length, 1);
+  });
+
+  test("AS-09 [EC] rejects a duplicate when the existing date and new timestamp fall on the same UTC day", async (t) => {
+    const existing = {
+      title: "Database Project",
+      dueDate: new Date("2026-12-15T10:00:00.000Z"),
+    };
+
+    const { post, created } = await setup(t, {
+      existingAssignments: [existing],
+    });
+
+    const response = await post({
+      ...assignment,
+      dueDate: "2026-12-15T15:00:00.000Z",
+    });
+
+    assert.equal(response.status, 409);
+    assert.equal(created.length, 0);
+  });
+
+  test("AS-10 [BVA] accepts a date-only due date", async (t) => {
+    const { post, created } = await setup(t);
+
+    const response = await post({
+      ...assignment,
+      dueDate: "2026-12-15",
+    });
+
+    assert.equal(response.status, 201);
+    assert.equal(created.length, 1);
+  });
+
+  test("AS-11 [EC] rejects an invalid ISO timestamp with HTTP 400", async (t) => {
+    const { post, created } = await setup(t);
+
+    const response = await post({
+      ...assignment,
+      dueDate: "2026-12-15T25:00:00.000Z",
+    });
+
+    assert.equal(response.status, 400);
+    assert.equal(created.length, 0);
+  });
