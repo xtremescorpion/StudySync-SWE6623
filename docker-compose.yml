@@ -1,0 +1,24 @@
+services:
+  server:
+    build:
+      context: ./server
+    container_name: studysync-server
+    restart: unless-stopped
+    env_file:
+      - ./server/.env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      CLIENT_ORIGIN: http://localhost:8080
+    expose:
+      - "4000"
+
+  client:
+    build:
+      context: ./client
+    container_name: studysync-client
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "8080:80"
