@@ -3,6 +3,7 @@
  */
 import { Router } from "express";
 import Assignment from "../models/Assignment.js";
+import { parseDueDate } from "../models/Task.js";
 import Course from "../models/Course.js";
 import PriorityEngine from "../services/PriorityEngine.js";
 import { requireAuth, handle } from "../middleware/auth.js";
@@ -75,9 +76,10 @@ router.post(
       return res.status(400).json({ error: "Invalid due date" });
     }
 
-    // Use the UTC calendar date for duplicate detection.
-    const startDay = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
-    const endDay = new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999));
+    // Use the calendar day the due date is stored on (see parseDueDate in Task.js).
+    const stored = new Date(parseDueDate(dueDate));
+    const startDay = new Date(stored.getFullYear(), stored.getMonth(), stored.getDate());
+    const endDay = new Date(stored.getFullYear(), stored.getMonth(), stored.getDate(), 23, 59, 59, 999);
 
 
     const existingAssignments = await Assignment.find({

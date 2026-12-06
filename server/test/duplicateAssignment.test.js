@@ -245,3 +245,34 @@ test("AS-08 [EC] accepts an ISO timestamp as a due date", async (t) => {
     assert.equal(response.status, 400);
     assert.equal(created.length, 0);
   });
+
+test("AS-12 [EC] rejects a date-only duplicate when the server runs in Eastern time", async (t) => {
+  const savedTZ = process.env.TZ;
+  process.env.TZ = "America/New_York";
+  t.after(() => {
+    if (savedTZ === undefined) delete process.env.TZ;
+    else process.env.TZ = savedTZ;
+  });
+
+  const { parseDueDate } = await import("../src/models/Task.js");
+  const existing = {
+    title: "Database Project",
+    dueDate: parseDueDate("2026-12-15"),
+  };
+
+  const { post, created } = await setup(t, {
+    existingAssignments: [existing],
+  });
+
+  /* Apply the dueDate range of the query, as MongoDB would. */
+  Assignment.find.mock.mockImplementation(async (query) =>
+    [existing].filter(
+      (a) => a.dueDate >= query.dueDate.$gte && a.dueDate <= query.dueDate.$lte
+    )
+  );
+
+  const response = await post(assignment);
+
+  assert.equal(response.status, 409);
+  assert.equal(created.length, 0);
+});
