@@ -53,7 +53,7 @@ export default function Assignments() {
       setForm({ ...form, title: "", dueDate: "" });
       load();
     } catch (err) {
-      setError(err.message);
+      setError(err.status == 409 ? "An assignment with that title and due date already exists for this course." : err.message);
     }
   }
 

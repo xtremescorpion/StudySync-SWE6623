@@ -36,14 +36,53 @@ router.post(
     if (!course) {
       return res.status(400).json({ error: "That course does not exist on your account" });
     }
-    if (!title || !dueDate) {
+
+    if (
+      typeof title !== "string" ||
+      !title.trim() ||
+      typeof dueDate !== "string" ||
+      !dueDate
+    ) {
       return res.status(400).json({ error: "Title and due date are required" });
+    }
+
+  // Prevent duplicate assignments with the same title, course and due date.
+    const normalizedTitle = title.trim().toLowerCase();
+
+    const [year, month, day] = dueDate.split("-").map(Number);
+    const startDay = new Date(year, month - 1, day, 0, 0, 0, 0);
+    const endDay = new Date(year, month - 1, day, 23, 59, 59, 999);
+
+    if (
+      !/^\d{4}-\d{2}-\d{2}$/.test(dueDate) ||
+      startDay.getFullYear() !== year ||
+      startDay.getMonth() !== month - 1 ||
+      startDay.getDate() !== day
+    ) {
+      return res.status(400).json({ error: "Invalid due date" });
+    }
+
+    const existingAssignments = await Assignment.find({
+      userId: req.user.userId,
+      courseId: course.courseId,
+      dueDate: { $gte: startDay, $lte: endDay },
+    });
+
+    const duplicate = existingAssignments.some(
+      (a) => a.title.trim().toLowerCase() === normalizedTitle
+    );
+
+    if (duplicate) {
+      return res.status(409).json({
+        error: "An assignment with that title and due date already exists for this course.",
+        code: "DUPLICATE_ASSIGNMENT",
+      });
     }
 
     const assignment = await Assignment.create({
       userId: req.user.userId,
       courseId: course.courseId,
-      title,
+      title: title.trim(),
       dueDate,
       estimatedHours: estimatedHours ?? 0,
       gradeWeight: gradeWeight ?? 0,
